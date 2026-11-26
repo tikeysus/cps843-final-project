@@ -1,0 +1,22 @@
+# Dataset — HPatches sequences release is ~1.3 GB, far over GitHub's limits.
+# Obtain it from the author's mirror (the original ICL host is offline):
+#   https://huggingface.co/datasets/vbalnt/hpatches  ->  hpatches-sequences-release.zip
+data/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Experiment outputs — regenerate by re-running; keep the repo to source + figures we cite.
+results/*.csv
+results/*.npz
+*.log
+
+# Pretrained weights are downloaded on first run, not vendored.
+*.pth
+*.ckpt
+
+# macOS
+.DS_Store
