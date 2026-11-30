@@ -107,20 +107,30 @@ Pair 1→2 only, two sequences, 3 px correctness threshold.
 
 ## Open items
 
-Blocked on a human:
-- [ ] **D2L group number** — needed for both report headers. Registration
-      deadline was Nov 6; confirm the group exists and get its number.
-- [ ] **Ronnan confirms topic + role split** — roles are a required, graded
-      component of both reports.
+Settled:
+- [x] **D2L group number: 46**
+- [x] **Ronnan confirmed** the topic and the role split (2026-11-30). Split is:
+      Tigran — classical pipeline (SIFT/ORB), sweep harness, runtime analysis;
+      Ronnan — learned pipeline (SuperPoint+LightGlue), homography-estimation
+      metric via RANSAC, qualitative figures. Writing split by the half each
+      member built; both proofread.
+- [x] Dataset root no longer hardcoded (`HPATCHES_ROOT`, repo-relative default)
 
 Next technical steps:
-- [ ] Full sweep over all 580 pairs, results to CSV
+- [~] Full sweep over all 580 pairs, results to CSV (`scripts/run_sweep.py`,
+      running 2026-11-30, ~65 min)
 - [ ] Break results out by `v_*` vs `i_*`, and by pair difficulty (1→2 … 1→6)
 - [ ] Add homography-estimation error (RANSAC) as a second metric
 - [ ] Revisit the ORB ratio-test decision
 - [ ] Qualitative match-visualisation figure for the report
 - [ ] Set up the report document (IEEE template for the final; plain
       single-column for the progress report)
+
+## Testing
+
+By agreement (2026-11-30) there are no unit tests: the precision metric was
+validated against the smoke test, and this is experiment code on a short
+deadline. Add coverage if and when something actually misbehaves.
 
 ## To cite
 
