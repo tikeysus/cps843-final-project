@@ -9,8 +9,10 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 
-# Experiment outputs — regenerate by re-running; keep the repo to source + figures we cite.
+# Experiment outputs. sweep.csv IS tracked (116 KB) so both members and the
+# grader can check the reported numbers without a 70-minute rerun.
 results/*.csv
+!results/sweep.csv
 results/*.npz
 *.log
 
