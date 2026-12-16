@@ -1,0 +1,44 @@
+{
+  "started_at_utc": "2026-12-16T17:29:40.387205+00:00",
+  "completed_at_utc": "2026-12-16T18:06:53.212420+00:00",
+  "elapsed_s": 2232.809180249984,
+  "sweep_elapsed_s": 2231.593338582985,
+  "pairs_ok": 580,
+  "pairs_failed": 0,
+  "dataset_root": "/Users/tikeysus/Documents/school/CPS843/final_project/data/hpatches/hpatches-sequences-release",
+  "sequence_limit": null,
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "processor": "arm",
+  "python": "3.12.1 (v3.12.1:2305ca5144, Dec  7 2023, 17:23:38) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "torch": "2.15.0",
+  "timing_scope": "feature detection, description, and matching; excludes model construction and image I/O",
+  "methods": {
+    "SIFT": {
+      "count": 580,
+      "mean_s": 0.0925139923684865,
+      "median_s": 0.0923181249818299,
+      "min_s": 0.023983041988685727,
+      "max_s": 0.9715932919934858,
+      "total_s": 53.65811557372217
+    },
+    "ORB": {
+      "count": 580,
+      "mean_s": 0.02221530085998579,
+      "median_s": 0.021040416497271508,
+      "min_s": 0.006021874985890463,
+      "max_s": 0.08680516699678265,
+      "total_s": 12.88487449879176
+    },
+    "SuperPoint+LightGlue": {
+      "count": 580,
+      "mean_s": 3.724890188362945,
+      "median_s": 3.748685354483314,
+      "min_s": 2.2507812500116415,
+      "max_s": 5.940390292002121,
+      "total_s": 2160.436309250508
+    }
+  }
+}
