@@ -14,7 +14,11 @@ Usage:
 """
 import argparse
 import csv
+from datetime import datetime, timezone
+import json
 import os
+import platform
+import statistics
 import sys
 import time
 
@@ -74,10 +78,20 @@ def match_lightglue(ext, mat, rbd, img0, img1):
 
 
 def main():
+	run_started_at = datetime.now(timezone.utc)
+	run_start = time.perf_counter()
 	ap = argparse.ArgumentParser()
 	ap.add_argument("--limit", type=int, default=0, help="first N sequences only")
-	ap.add_argument("--out", default="results/sweep.csv")
+	ap.add_argument("--timing", action="store_true",
+	                help="write per-pair runtime results and a JSON summary")
+	ap.add_argument("--out", help="CSV output path (default depends on mode)")
 	args = ap.parse_args()
+	if args.out:
+		out_path = args.out
+	elif args.timing:
+		out_path = f"results/timing_{platform.system().lower()}_{platform.machine().lower()}.csv"
+	else:
+		out_path = "results/sweep.csv"
 
 	if not os.path.isdir(ROOT):
 		sys.exit(f"dataset not found at {ROOT} (set HPATCHES_ROOT)")
@@ -96,14 +110,19 @@ def main():
 	if args.limit:
 		seqs = seqs[:args.limit]
 
-	os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+	os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
 	t_start = time.perf_counter()
 	done = failed = 0
+	timings = {"SIFT": [], "ORB": [], "SuperPoint+LightGlue": []}
 
-	with open(args.out, "w", newline="") as fh:
+	with open(out_path, "w", newline="") as fh:
 		w = csv.writer(fh)
-		w.writerow(["sequence", "scene_type", "pair", "method", "width", "height",
-		            "time_s", "n_matches", "n_correct", "precision"])
+		if args.timing:
+			w.writerow(["sequence", "scene_type", "pair", "method", "width", "height",
+			            "time_s", "n_matches"])
+		else:
+			w.writerow(["sequence", "scene_type", "pair", "method", "width", "height",
+			            "time_s", "n_matches", "n_correct", "precision"])
 		for si, seq in enumerate(seqs, 1):
 			stype = "illumination" if seq.startswith("i_") else "viewpoint"
 			img0 = cv2.imread(f"{ROOT}/{seq}/1.ppm", cv2.IMREAD_GRAYSCALE)
@@ -113,18 +132,23 @@ def main():
 			for idx in range(2, 7):
 				try:
 					img1 = cv2.imread(f"{ROOT}/{seq}/{idx}.ppm", cv2.IMREAD_GRAYSCALE)
-					H = np.loadtxt(f"{ROOT}/{seq}/H_1_{idx}")
-					if img1 is None or H.shape != (3, 3):
+					H = None if args.timing else np.loadtxt(f"{ROOT}/{seq}/H_1_{idx}")
+					if img1 is None or (H is not None and H.shape != (3, 3)):
 						raise ValueError("missing image or malformed homography")
 					for name, (dt, p0, p1) in (
 						("SIFT", match_classical(sift, cv2.NORM_L2, img0, img1)),
 						("ORB", match_classical(orb, cv2.NORM_HAMMING, img0, img1)),
 						("SuperPoint+LightGlue", match_lightglue(ext, mat, rbd, img0, img1)),
 					):
-						prec, ncorr = precision(p0, p1, H)
-						w.writerow([seq, stype, f"1-{idx}", name, img0.shape[1],
-						            img0.shape[0], round(dt, 4), len(p0), ncorr,
-						            round(prec, 4)])
+						if args.timing:
+							timings[name].append(dt)
+							w.writerow([seq, stype, f"1-{idx}", name, img0.shape[1],
+							            img0.shape[0], dt, len(p0)])
+						else:
+							prec, ncorr = precision(p0, p1, H)
+							w.writerow([seq, stype, f"1-{idx}", name, img0.shape[1],
+								            img0.shape[0], round(dt, 4), len(p0), ncorr,
+								            round(prec, 4)])
 					done += 1
 				except Exception as e:  # keep going; one bad pair must not kill the sweep
 					failed += 1
@@ -136,7 +160,43 @@ def main():
 			      f"eta {rate*(len(seqs)-si)/60:5.1f}m", flush=True)
 
 	el = time.perf_counter() - t_start
-	print(f"\ndone: {done} pairs ok, {failed} failed, {el/60:.1f} min -> {args.out}")
+	print(f"\ndone: {done} pairs ok, {failed} failed, {el/60:.1f} min -> {out_path}")
+	if args.timing:
+		json_path = os.path.splitext(out_path)[0] + ".json"
+		summary = {
+			name: {
+				"count": len(samples),
+				"mean_s": statistics.mean(samples) if samples else None,
+				"median_s": statistics.median(samples) if samples else None,
+				"min_s": min(samples) if samples else None,
+				"max_s": max(samples) if samples else None,
+				"total_s": sum(samples),
+			}
+			for name, samples in timings.items()
+		}
+		metadata = {
+			"started_at_utc": run_started_at.isoformat(),
+			"completed_at_utc": datetime.now(timezone.utc).isoformat(),
+			"elapsed_s": time.perf_counter() - run_start,
+			"sweep_elapsed_s": el,
+			"pairs_ok": done,
+			"pairs_failed": failed,
+			"dataset_root": os.path.abspath(ROOT),
+			"sequence_limit": args.limit or None,
+			"platform": platform.platform(),
+			"machine": platform.machine(),
+			"processor": platform.processor(),
+			"python": sys.version,
+			"opencv": cv2.__version__,
+			"numpy": np.__version__,
+			"torch": torch.__version__,
+			"timing_scope": "feature detection, description, and matching; excludes model construction and image I/O",
+			"methods": summary,
+		}
+		with open(json_path, "w") as fh:
+			json.dump(metadata, fh, indent=2)
+			fh.write("\n")
+		print(f"timing summary -> {json_path}")
 
 
 if __name__ == "__main__":
