@@ -3,6 +3,7 @@
 #   https://huggingface.co/datasets/vbalnt/hpatches  ->  hpatches-sequences-release.zip
 data/
 tasks/
+project_docs/report/
 
 # Python
 .venv/

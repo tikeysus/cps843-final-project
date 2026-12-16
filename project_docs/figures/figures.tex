@@ -1,0 +1,33 @@
+% Upload the four PDFs to Overleaf in a folder named figures/, then paste each
+% block where it is needed. Needs \usepackage{graphicx} in the preamble.
+% Captions are drafts: reword them in your own words.
+% Refer to every figure in the text, e.g. Fig.~\ref{fig:pipeline}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_pipeline.pdf}
+  \caption{Evaluation pipeline. All methods receive the same resized images and are scored with the same three measures.}
+  \label{fig:pipeline}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_difficulty.pdf}
+  \caption{Accuracy against pair difficulty at matched image size, for illumination (57 scenes) and viewpoint (59 scenes) changes.}
+  \label{fig:difficulty}
+\end{figure*}
+
+% Do not use until the red placeholder text is gone (needs the M3 timing run).
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_runtime.pdf}
+  \caption{Accuracy over all 580 pairs against median CPU runtime on the Apple M3. Filled markers use matched image sizes, hollow markers each method's default size.}
+  \label{fig:runtime}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_matches.pdf}
+  \caption{Example matches. Top: \texttt{v\_graffiti} 1--5, a strong viewpoint change. Bottom: \texttt{v\_bark} 1--6, a large rotation and zoom. At most 60 randomly chosen matches are drawn per panel; the counts cover all matches.}
+  \label{fig:matches}
+\end{figure*}

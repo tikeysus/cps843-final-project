@@ -47,6 +47,15 @@ def corner_error(pts0, pts1, H, size):
 	return (float(err) if np.isfinite(err) else float("inf")), int(mask.sum())
 
 
+def rotation_scale(H, size):
+	"""In-plane rotation (degrees) and zoom of H at the reference image's centre."""
+	c = np.array(size) / 2
+	o, x, y = project(H, np.array([c, c + [1, 0], c + [0, 1]]))
+	J = np.array([x - o, y - o]).T
+	rot = abs(np.degrees(np.arctan2(J[1, 0] - J[0, 1], J[0, 0] + J[1, 1])))
+	return float(rot), float(np.sqrt(abs(np.linalg.det(J))))
+
+
 def summarise(rows):
 	"""Mean precision, median correct matches, % of pairs under each level, median error."""
 	err = np.array([r["corner_error_px"] for r in rows])
@@ -81,7 +90,7 @@ def main():
 	if not os.path.isdir(mdir):
 		sys.exit(f"no saved matches at {mdir}; run scripts/run_sweep.py first")
 
-	main_rows, filter_rows = [], []
+	main_rows, filter_rows, geometry = [], [], {}
 	for f in sorted(os.listdir(mdir)):
 		if not f.endswith(".npz"):
 			continue
@@ -92,6 +101,8 @@ def main():
 			idx, method, setup, _ = key.split("|")
 			p0, p1, keep = (d[f"{idx}|{method}|{setup}|{k}"] for k in ("pts0", "pts1", "keep"))
 			H, size = d[f"{idx}|H"], d[f"{idx}|size0"]
+
+			geometry[seq, f"1-{idx}"] = rotation_scale(H, size)
 
 			def score(sel):
 				prec, ncorr = precision(p0[sel], p1[sel], H)
@@ -119,6 +130,15 @@ def main():
 	table("By change type (matched size)", matched, ["method", "scene_type"])
 	table("By difficulty (matched size)", matched, ["method", "pair"])
 	table("By change type and difficulty (matched size)", matched, ["method", "scene_type", "pair"])
+	# Zoom counts in either direction: 0.4x and 2.5x are equally large changes.
+	geo = []
+	for r in matched:
+		if r["scene_type"] == "viewpoint":
+			rot, sc = geometry[r["sequence"], r["pair"]]
+			zoom = max(sc, 1 / sc)
+			geo.append({**r, "rotation": "over 45 deg" if rot > 45 else "up to 45 deg",
+			            "zoom": "over 2x" if zoom > 2 else "up to 2x"})
+	table("Viewpoint pairs by rotation and zoom (matched size)", sorted(geo, key=lambda r: (r["rotation"] != "up to 45 deg", r["zoom"] != "up to 2x")), ["rotation", "zoom", "method"])
 	table("Match filters (matched size)", sorted(filter_rows, key=lambda r: r["method"] != "SIFT"), ["method", "filter"])
 	print(f"\nwrote {base}_homography.csv and {base}_filters.csv")
 
