@@ -2,6 +2,7 @@
 # Obtain it from the author's mirror (the original ICL host is offline):
 #   https://huggingface.co/datasets/vbalnt/hpatches  ->  hpatches-sequences-release.zip
 data/
+tasks/
 
 # Python
 .venv/
