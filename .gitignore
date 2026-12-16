@@ -10,11 +10,14 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 
-# Experiment outputs. sweep.csv IS tracked (116 KB) so both members and the
-# grader can check the reported numbers without a 70-minute rerun.
-results/*.csv
-!results/sweep.csv
-results/*.npz
+# Experiment outputs. Full sweeps and timing runs ARE tracked, so both members and
+# the grader can check the reported numbers without a rerun. Quick tests and the
+# saved matches (large, rebuilt by run_sweep.py) are not.
+results/*
+!results/sweep*.csv
+!results/sweep*.json
+!results/timing_*.csv
+!results/timing_*.json
 *.log
 
 # Pretrained weights are downloaded on first run, not vendored.
