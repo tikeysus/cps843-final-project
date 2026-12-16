@@ -1,0 +1,21 @@
+{
+ "settings": {
+  "max_size": 1024,
+  "thresh_px": 3.0,
+  "ratio": 0.8,
+  "max_features": 2048,
+  "threads": 4,
+  "repeats": 1,
+  "scenes": 116
+ },
+ "versions": {
+  "python": "3.12.3",
+  "opencv": "5.1.0",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "lightglue": "0.0"
+ },
+ "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+ "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+ "commit": "4759aee"
+}
