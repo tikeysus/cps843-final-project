@@ -1,0 +1,21 @@
+{
+ "settings": {
+  "max_size": 1024,
+  "thresh_px": 3.0,
+  "ratio": 0.8,
+  "max_features": 2048,
+  "threads": 4,
+  "repeats": 3,
+  "scenes": 10
+ },
+ "versions": {
+  "python": "3.12.1",
+  "opencv": "5.1.0",
+  "torch": "2.15.0",
+  "numpy": "2.5.5",
+  "lightglue": "0.0"
+ },
+ "cpu": "Apple M3",
+ "platform": "macOS-26.6.2-arm64-arm-64bit",
+ "commit": "fc87f33"
+}
