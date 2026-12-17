@@ -17,13 +17,31 @@
   \label{fig:difficulty}
 \end{figure*}
 
-% Do not use until the red placeholder text is gone (needs the M3 timing run).
+% Runtime results from results/timing_darwin_arm64.csv (commit fc87f33).
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig_runtime.pdf}
-  \caption{Accuracy over all 580 pairs against median CPU runtime on the Apple M3. Filled markers use matched image sizes, hollow markers each method's default size.}
-  \label{fig:runtime}
+  \caption{Accuracy over all 580 pairs against median CPU runtime on the Apple M3, timed on 50 pairs. Filled markers use matched image sizes, hollow markers each method's default size.}
+  \label{fig:acc_runtime}
 \end{figure}
+
+% Replaces the old tab:runtime. Medians are taken per column, so extract and
+% match do not add up exactly to the total.
+\begin{table}[t]
+\centering
+\caption{Median CPU time per image pair on an Apple M3 with four threads, at matched image size (10 scenes, 50 pairs, 3 repeats). Medians are taken separately for each column.}
+\label{tab:runtime}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+  \toprule
+  Method & Extract (ms) & Match (ms) & Total (ms) & Relative \\
+  \midrule
+  SIFT    & 73.9   & 7.0   & 80.7   & 4.4$\times$ \\
+  ORB     & 15.8   & 2.4   & 18.4   & 1.0$\times$ \\
+  SP + LG & 3344.3 & 260.5 & 3609.6 & 196$\times$ \\
+  \bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure*}[t]
   \centering
