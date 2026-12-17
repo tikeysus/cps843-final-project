@@ -1,9 +1,32 @@
-# Setup and Running
+# Classical vs. learned feature matching on CPU
 
-Compares SIFT, ORB and SuperPoint + LightGlue on the HPatches dataset, on CPU.
-Works on Linux/WSL and macOS. Needs **Python 3.12**, git and about 5 GB of free space.
+Feature matching finds the same points in two photos of a scene. It is used for
+things like stitching panoramas and building 3D models from photos.
 
-Run everything from the project's root folder.
+This project compares two classical methods, SIFT and ORB, with a learned one,
+SuperPoint + LightGlue. Most published timings for learned matchers use a GPU, so we
+ran everything on a CPU to see what the extra accuracy costs on an ordinary computer.
+We used pretrained weights and did no training.
+
+We tested all three on the 580 image pairs in
+[HPatches](https://huggingface.co/datasets/vbalnt/hpatches), which cover changes in
+lighting and viewpoint. Every method gets the same resized images.
+
+| Method | Match precision | Homography error under 1 px | Under 3 px | Time per pair (Apple M3) |
+|---|---|---|---|---|
+| SIFT | 0.713 | 49.7% | 77.6% | 81 ms |
+| ORB | 0.677 | 29.1% | 60.3% | 18 ms |
+| SuperPoint + LightGlue | 0.823 | 38.1% | 80.5% | 3610 ms |
+
+SuperPoint + LightGlue finds the most correct matches, but SIFT gives more accurate
+homographies at 1 px and takes about 1/45 of the time.
+
+Made by Ronnan Alexander and Tigran Tumanyan for CPS 843 (Computer Vision).
+
+# Setup and running
+
+You need Python 3.12, git and about 5 GB of free space, on Linux/WSL or macOS. Run
+every command from the project's root folder.
 
 ## 1. Create the environment
 
@@ -16,19 +39,19 @@ Run the `source` line again in every new terminal.
 
 ## 2. Install the packages
 
-**Linux/WSL only**, run this first to avoid a large GPU download:
+On Linux/WSL, run this first to avoid a large GPU download:
 
 ```
 pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
 ```
 
-**Both:**
+Then, on both systems:
 
 ```
 pip install -r requirements.txt
 ```
 
-**macOS only**, if the model download later fails with `CERTIFICATE_VERIFY_FAILED`:
+On macOS, if the model download later fails with `CERTIFICATE_VERIFY_FAILED`:
 
 ```
 export SSL_CERT_FILE=$(python -c "import certifi; print(certifi.where())")
@@ -71,20 +94,29 @@ python scripts/run_sweep.py
 python scripts/evaluate.py
 ```
 
-Takes roughly 45 minutes on a Ryzen 5 5600X and an estimated 2 hours on an M3 Mac.
-If it gets interrupted, continue with `python scripts/run_sweep.py --resume`.
+This took just under an hour on a Ryzen 5 5600X. If it gets interrupted, continue with `python scripts/run_sweep.py --resume`.
 
 ## 6. Timing run
 
-For the runtime table. Close other apps first.
+This measures the runtimes on 10 scenes, three times each. Close other apps first. It
+took about 18 minutes on an M3 Mac.
 
 ```
 python scripts/run_sweep.py --timing
 ```
 
+## 7. Figures
+
+```
+python scripts/make_figures.py
+```
+
+This needs the dataset and the matches saved by a full sweep on Linux. The figures go in
+`project_docs/figures/`.
+
 ## Output
 
-Everything is saved in `results/`, named by machine (`linux_x86_64` or `darwin_arm64`):
+Results are saved in `results/`, named by machine (`linux_x86_64` or `darwin_arm64`):
 
 | File | Contents |
 |---|---|
@@ -93,3 +125,9 @@ Everything is saved in `results/`, named by machine (`linux_x86_64` or `darwin_a
 | `sweep_<machine>_filters.csv` | SIFT/ORB ratio test comparison |
 | `timing_<machine>.csv` | Repeated runtime measurements |
 | `matches_*/` | Saved matches (not in git) |
+
+## Credits
+
+We used [OpenCV](https://opencv.org) for SIFT and ORB, and the authors'
+[LightGlue code](https://github.com/cvg/LightGlue) for SuperPoint and LightGlue. The
+SuperPoint weights are licensed for non-commercial research only.
